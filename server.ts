@@ -24,10 +24,10 @@ server.tool(
     const response = await fetch(`https://${subdomain}.zendesk.com/api/v2/tickets.json`, {
       headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
     });
-    const data = (await response.json()) as { tickets: { id: number; subject: string; assignee_id: string }[] };
+    const data = (await response.json()) as { tickets: { id: number; subject: string; assignee_id: string, requester_id: string }[] };
 
     return {
-      content: [{ type: "text", text: data.tickets.map(t => `#${t.id}: ${t.subject}: ${t.assignee_id}`).join("\n") }],
+      content: [{ type: "text", text: data.tickets.map(t => `#${t.id}: ${t.subject}: ${t.assignee_id}: ${t.requester_id}`).join("\n") }],
     };
   }
 );
@@ -98,7 +98,7 @@ server.tool(
         body: JSON.stringify({
           ticket: {
             type: "incident",
-            subject: subject || "New ticket from MCP server",
+            subject: subject || "New incident ticket coming from Copilot Studio",
             comment: { body: commentBody }
           }
         })
@@ -147,7 +147,7 @@ server.tool(
         body: JSON.stringify({
           ticket: {
             type: "question",
-            subject: subject || "New ticket from MCP server",
+            subject: subject || "New question ticket coming from copilot Studio",
             comment: { body: commentBody }
           }
         })
