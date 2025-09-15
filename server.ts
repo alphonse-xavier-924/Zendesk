@@ -77,6 +77,54 @@ server.tool(
   }
 );
 
+server.tool(
+  "create-zendesk-ticket",
+  {
+    subject: z.string().optional(),
+    commentBody: z.string().min(1)
+  },
+  async ({ subject, commentBody }) => {
+    const auth = Buffer.from(`${email}/token:${apiToken}`).toString("base64");
+
+    const response = await fetch(
+      `https://${subdomain}.zendesk.com/api/v2/tickets.json`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${auth}`,
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          ticket: {
+            subject: subject || "New ticket from MCP server",
+            comment: { body: commentBody }
+          }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const text = await response.text();
+      return {
+        content: [
+          { type: "text", text: `Error creating ticket: ${response.status} ${response.statusText}\n${text}` }
+        ]
+      };
+    }
+
+    const data = await response.json();
+    return {
+      content: [
+        {
+          type: "text",
+          text: `Ticket created: #${data.ticket.id} (${data.ticket.subject})`
+        }
+      ]
+    };
+  }
+);
+
 
 const app = express();
 app.use(express.json());
